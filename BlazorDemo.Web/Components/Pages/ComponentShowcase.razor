@@ -1,0 +1,116 @@
+@page "/showcase"
+@rendermode InteractiveServer
+
+<PageTitle>Component Showcase</PageTitle>
+
+<h2>Blazor Component Showcase</h2>
+<p class="text-muted">Demonstrating reusable Blazor components with parameters, event callbacks, and scoped CSS.</p>
+
+<hr />
+
+@* ===== AlertBox Component ===== *@
+<h4>AlertBox Component</h4>
+<p>Supports four severity levels and optional dismissal. Uses <code>RenderFragment</code> for rich child content.</p>
+
+<AlertBox Severity="AlertBox.AlertSeverity.Info" Title="Did you know?">
+    Blazor components are <strong>reusable</strong> across any page in the app.
+</AlertBox>
+
+<AlertBox Severity="AlertBox.AlertSeverity.Success" Title="Build succeeded">
+    Your project compiled with zero errors and zero warnings.
+</AlertBox>
+
+<AlertBox Severity="AlertBox.AlertSeverity.Warning">
+    This feature is in preview and the API may change in future releases.
+</AlertBox>
+
+<AlertBox Severity="AlertBox.AlertSeverity.Danger" Title="Unhandled exception" @ref="_errorAlert">
+    Something went wrong. <a href="#">View details</a>
+</AlertBox>
+
+<button class="btn btn-sm btn-outline-secondary mb-3" @onclick="() => _errorAlert?.Show()">
+    Re-show dismissed alert
+</button>
+
+<hr />
+
+@* ===== ProductCard Component ===== *@
+<h4>ProductCard Component</h4>
+<p>
+    Each card accepts <code>Name</code>, <code>Description</code>, <code>Price</code>, <code>Category</code>,
+    and fires an <code>OnSelected</code> <code>EventCallback</code> back to this page.
+</p>
+
+@if (_selectedProduct is not null)
+{
+    <AlertBox Severity="AlertBox.AlertSeverity.Success" Dismissible="false">
+        You selected: <strong>@_selectedProduct</strong>
+    </AlertBox>
+}
+
+<div class="card-grid">
+    @foreach (var p in _products)
+    {
+        <ProductCard Name="@p.Name"
+                     Description="@p.Description"
+                     Price="@p.Price"
+                     Category="@p.Category"
+                     IsSelected="@(_selectedProduct == p.Name)"
+                     OnSelected="OnProductSelected" />
+    }
+</div>
+
+<hr />
+
+@* ===== Component Composition ===== *@
+<h4>Component Composition</h4>
+<p>Components nest freely. Here the <code>AlertBox</code> is embedded inside a card-style wrapper.</p>
+
+<div class="composition-demo">
+    <h5>Order Summary</h5>
+    @if (_selectedProduct is null)
+    {
+        <AlertBox Severity="AlertBox.AlertSeverity.Warning" Dismissible="false">
+            No product selected. Pick one from the grid above.
+        </AlertBox>
+    }
+    else
+    {
+        <AlertBox Severity="AlertBox.AlertSeverity.Success" Dismissible="false">
+            Ready to check out: <strong>@_selectedProduct</strong> —
+            @_products.First(p => p.Name == _selectedProduct).Price.ToString("C")
+        </AlertBox>
+    }
+</div>
+
+<style>
+    .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .composition-demo {
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 1.2rem;
+        background: #fafafa;
+    }
+</style>
+
+@code {
+    private AlertBox? _errorAlert;
+    private string? _selectedProduct;
+
+    private readonly List<ProductInfo> _products =
+    [
+        new("Widget Pro",    "High-performance widget for demanding workloads.", 49.99m,  "Hardware"),
+        new("Gadget Lite",   "Compact everyday gadget with long battery life.",  19.99m,  "Mobile"),
+        new("Doohickey Max", "The ultimate doohickey with all the extras.",       89.99m,  "Premium"),
+        new("Thingamajig",   "Simple, reliable, and budget-friendly.",            9.99m,   "Budget"),
+    ];
+
+    private void OnProductSelected(string name) => _selectedProduct = name;
+
+    private record ProductInfo(string Name, string Description, decimal Price, string Category);
+}

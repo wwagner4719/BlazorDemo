@@ -1,0 +1,24 @@
+@* Reusable product card component with event callback *@
+
+<div class="product-card @(IsSelected ? "product-card--selected" : "")">
+    <div class="product-card__badge">@Category</div>
+    <h4 class="product-card__name">@Name</h4>
+    <p class="product-card__desc">@Description</p>
+    <div class="product-card__footer">
+        <span class="product-card__price">@Price.ToString("C")</span>
+        <button class="product-card__btn" @onclick="HandleSelect">
+            @(IsSelected ? "✓ Selected" : "Select")
+        </button>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Name        { get; set; } = default!;
+    [Parameter]                 public string Description { get; set; } = "";
+    [Parameter]                 public decimal Price      { get; set; }
+    [Parameter]                 public string Category    { get; set; } = "General";
+    [Parameter]                 public bool IsSelected    { get; set; }
+    [Parameter]                 public EventCallback<string> OnSelected { get; set; }
+
+    private async Task HandleSelect() => await OnSelected.InvokeAsync(Name);
+}
